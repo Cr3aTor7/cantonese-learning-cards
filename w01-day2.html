@@ -977,7 +977,6 @@
       <div class="quiz-wrap" id="quiz-panel-slot">
         <!-- 顶部实时积分看板 -->
         <div class="score-banner">
-          <div class="score-rule-tag">档位 B · 刺激博弈｜答对 +2 · 答错 -2 · 单日封顶 -6 · 首选锁分</div>
           <div class="score-stats">
             <div class="stat-box">
               <div class="stat-lbl">答对</div>
@@ -1900,7 +1899,7 @@
           rpSyncStatus.textContent = '📌 全部 5 题作答后将自动统计积分与对错明细';
         }
         rpDetail.innerHTML = '<strong>天次：</strong>' + DAY_CODE +
-          '<br><strong>计分规则：</strong>档位 B（答对 +2 / 答错 -2 / 单日封顶 -6）' +
+          '<br><strong>计分规则：</strong>答对 +2 / 答错 -2 / 单日封顶 -6' +
           (typeof syncState.totalScore === 'number'
             ? '<br><strong>跨天累计结余池：</strong>' + formatSigned(syncState.totalScore) + ' 分'
             : '');
@@ -2047,7 +2046,7 @@
 
       function buildReportText(st, note) {
         return [
-          '【粤语学习自动战报】' + DAY_CODE + '（档位B：+2/-2）',
+          '【粤语学习自动战报】' + DAY_CODE,
           '答对：' + st.ok + ' 题｜答错：' + st.bad + ' 题｜当日净积分：' + formatSigned(st.net) + ' 分',
           (typeof syncState.totalScore === 'number' ? '跨天累计结余池：' + formatSigned(syncState.totalScore) + ' 分' : ''),
           '✅ 答对明细：' + st.correctText,
