@@ -794,6 +794,35 @@
     background: #fff;
   }
   .fallback-ta.show { display: block; }
+  .cumul-bar {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #f0d7c9;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #5a4437;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sync-pill {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    background: #eef8f6;
+    color: #166a5f;
+    border: 1px solid #bfe3dd;
+  }
+  .sync-pill.err { background: #fdecec; color: #9c2424; border-color: #f3c1c1; }
+  .rw-box { border-radius: 11px; padding: 9px 11px; font-size: 13px; margin-bottom: 8px; line-height: 1.5; }
+  .rw-box.ok { background: #e8f7ee; color: #165933; border: 1px solid #c6ebd5; }
+  .rw-box.bad { background: #fdecec; color: #8c2222; border: 1px solid #f4cccc; }
 
   @media (max-width: 360px) {
     body { padding: 12px 10px 36px; }
@@ -964,6 +993,10 @@
               <div class="stat-val" id="qz-net-live">0</div>
             </div>
           </div>
+          <div class="cumul-bar" id="qz-cumul-bar">
+            <span id="qz-cumul-text">🏆 跨天累计结余：同步中...</span>
+            <span id="qz-cumul-flag" style="color:#1f8578;"></span>
+          </div>
         </div>
 
         <!-- 答题卡 -->
@@ -986,19 +1019,22 @@
           </div>
         </div>
 
-        <!-- 交卷战报与飞书提交区 -->
+        <!-- 交卷战报与自动入账区 -->
         <div class="report-card" id="qz-report">
           <div class="report-hero">
             <div class="report-badge" id="rp-badge">W01 · Day 2 交卷战报</div>
             <div class="report-score-big" id="rp-score">+0 分</div>
             <div class="report-sub" id="rp-sub"></div>
           </div>
+          <div class="sync-pill" id="rp-sync-status">⏳ 正在自动统计并同步到跨天积分榜...</div>
+          <div class="rw-box ok" id="rp-ok-box"></div>
+          <div class="rw-box bad" id="rp-bad-box"></div>
           <div class="report-detail" id="rp-detail"></div>
-          <label class="note-label" for="rp-note">今日心情或吐槽（选填，交卷时一起记给 JK 老师）</label>
+          <label class="note-label" for="rp-note">今日心情或吐槽（选填，写完点下方即可顺手存给 JK 老师）</label>
           <input class="note-input" id="rp-note" type="text" maxlength="120" placeholder="比如：3 声和 6 声终于分清一点啦！">
-          <div class="submit-stack" id="rp-feishu-actions"></div>
+          <div class="submit-stack" id="rp-cloud-actions"></div>
           <div class="submit-stack" style="margin-top:9px;">
-            <button class="copy-report-btn" id="rp-copy-btn" type="button">📋 一键复制今日战绩发给 JK 老师</button>
+            <button class="copy-report-btn" id="rp-copy-btn" type="button">📋 复制今日战绩发微信（可选）</button>
             <button class="nav-btn" id="rp-review-btn" type="button">↩ 返回复看错题与原声</button>
           </div>
           <textarea class="fallback-ta" id="rp-fallback-ta" readonly></textarea>
@@ -1646,21 +1682,17 @@
   <!-- FLASHCARD_DECK_JS_END -->
   <!-- QUIZ_PANEL_JS_START -->
   <script>
-    // 飞书多维表格接入配置（已绑定《粤语学习积分榜》公开表单；也支持 URL 参数 ?feishu=... 或 ?proxy=...）
-    window.FEISHU_CONFIG = {
-      formUrl: 'https://gcnis2ngc0z0.feishu.cn/share/base/form/shrcnRvDsaDd2bsUibymQo5hrye',
-      webhookProxyUrl: ''
-    };
+    window.SCORE_API_BASE = 'https://cantonese-score-relay.cantonese-score-relay.workers.dev';
 
     (function initQuizPanel() {
       var RULE = (window.DAY2_META && window.DAY2_META.scoreRule) || { tier: 'B', correct: 2, wrong: -2, attendance: 0, floor: -6 };
       var DAY_CODE = (window.DAY2_META && window.DAY2_META.dayCode) || 'W01_Day2';
+      var API_BASE = (window.SCORE_API_BASE || '').replace(/\/+$/, '');
 
-      // 支持 URL 参数动态覆盖，方便测试
       try {
         var qs = new URLSearchParams(window.location.search);
-        if (qs.get('feishu')) window.FEISHU_CONFIG.formUrl = qs.get('feishu');
-        if (qs.get('proxy')) window.FEISHU_CONFIG.webhookProxyUrl = qs.get('proxy');
+        if (qs.get('api')) API_BASE = qs.get('api').replace(/\/+$/, '');
+        if (qs.get('test') === '1') DAY_CODE = 'TEST_' + DAY_CODE;
       } catch (e) {}
 
       var QUESTIONS = [
@@ -1672,6 +1704,7 @@
             'B. 放工（fong3 gung1 · 3楼中平 + 5楼高平）',
             'C. 是但（si6 daan6 · 2楼低平 + 2楼低平）'
           ],
+          shortOpts: ['A.返工', 'B.放工', 'C.是但'],
           ans: 1,
           exp: '答案选 B「放工 fong3 gung1」！第一个字「放」落在 3 楼中平，再跳上 5 楼「工」；「返工」则是两个字都高高挂在 5 楼。',
           compare: [['🔊 放工(3-5)', 'w_fong'], ['🔊 返工(5-5)', 'w_faan']]
@@ -1684,6 +1717,7 @@
             'B. 3 楼 · 第 3 声中平（试 si3，和「四」一样中）',
             'C. 2 楼 · 第 6 声低平（是 si6，和「二」一样低）'
           ],
+          shortOpts: ['A.5楼诗', 'B.3楼试', 'C.2楼是'],
           ans: 0,
           exp: '答案选 A「5 楼 · 诗 si1」！声音最亮最高，和标尺「三 saam1」住在同一层。',
           compare: [['🔊 5楼 诗', 'si1'], ['🔊 3楼 试', 'si3'], ['🔊 2楼 是', 'si6']]
@@ -1696,6 +1730,7 @@
             'B. 3 楼 · 第 3 声中平（试 si3，比高平低两格、平着走）',
             'C. 2 楼 · 第 6 声低平（是 si6）'
           ],
+          shortOpts: ['A.5楼诗', 'B.3楼试', 'C.2楼是'],
           ans: 1,
           exp: '答案选 B「3 楼 · 试 si3」！比「诗」低两格，但比「是」更高更亮，记住平着走别滑成普通话四声。',
           compare: [['🔊 5楼 诗', 'si1'], ['🔊 3楼 试', 'si3'], ['🔊 2楼 是', 'si6']]
@@ -1708,6 +1743,7 @@
             'B. 3 楼 · 第 3 声中平（副 fu3）',
             'C. 2 楼 · 第 6 声低平（父 fu6，沉稳低平，和「面/攰」同楼层）'
           ],
+          shortOpts: ['A.5楼夫', 'B.3楼副', 'C.2楼父'],
           ans: 2,
           exp: '答案选 C「2 楼 · 父 fu6」！最低最沉稳的那条平调，和「面 / 二 / 攰」同在 2 楼。',
           compare: [['🔊 5楼 夫', 'fu1'], ['🔊 3楼 副', 'fu3'], ['🔊 2楼 父', 'fu6']]
@@ -1720,6 +1756,7 @@
             'B. 是但（si6 daan6 · 2楼低平 + 2楼低平）',
             'C. 返工（faan1 gung1 · 5楼高平 + 5楼高平）'
           ],
+          shortOpts: ['A.好攰', 'B.是但', 'C.返工'],
           ans: 1,
           exp: '答案选 B「是但 si6 daan6」！连续两个 2 楼低平稳稳推出来；「好攰」前高升后低平，轮廓明显不同。',
           compare: [['🔊 是但(2-2)', 'w_sidaan'], ['🔊 好攰(升-2)', 'w_gui']]
@@ -1728,11 +1765,14 @@
 
       var cur = 0;
       var answers = new Array(QUESTIONS.length);
-      var webhookSubmitted = false;
+      var syncState = { status: 'idle', totalScore: null, lifetimeScore: null, alreadySubmitted: false, error: '' };
+      var autoTriggered = false;
 
       var okEl = document.getElementById('qz-ok-cnt');
       var badEl = document.getElementById('qz-bad-cnt');
       var netLiveEl = document.getElementById('qz-net-live');
+      var cumulTextEl = document.getElementById('qz-cumul-text');
+      var cumulFlagEl = document.getElementById('qz-cumul-flag');
       var progEl = document.getElementById('qz-progress');
       var statusEl = document.getElementById('qz-status');
       var dotsEl = document.getElementById('qz-dots');
@@ -1748,21 +1788,37 @@
       var rpBadge = document.getElementById('rp-badge');
       var rpScore = document.getElementById('rp-score');
       var rpSub = document.getElementById('rp-sub');
+      var rpSyncStatus = document.getElementById('rp-sync-status');
+      var rpOkBox = document.getElementById('rp-ok-box');
+      var rpBadBox = document.getElementById('rp-bad-box');
       var rpDetail = document.getElementById('rp-detail');
       var rpNote = document.getElementById('rp-note');
-      var rpFeishuBox = document.getElementById('rp-feishu-actions');
+      var rpCloudBox = document.getElementById('rp-cloud-actions');
       var rpCopyBtn = document.getElementById('rp-copy-btn');
       var rpReviewBtn = document.getElementById('rp-review-btn');
       var rpFallbackTa = document.getElementById('rp-fallback-ta');
 
+      function formatSigned(n) { return (n > 0 ? '+' : '') + String(n); }
+
       function calcStats() {
         var ok = 0, bad = 0, done = 0;
+        var correctTags = [];
         var wrongTags = [];
+        var items = [];
         QUESTIONS.forEach(function (q, i) {
           if (typeof answers[i] === 'number') {
             done += 1;
-            if (answers[i] === q.ans) ok += 1;
-            else { bad += 1; wrongTags.push(q.tag); }
+            var isOk = answers[i] === q.ans;
+            var chosenShort = (q.shortOpts && q.shortOpts[answers[i]]) || q.opts[answers[i]];
+            var ansShort = (q.shortOpts && q.shortOpts[q.ans]) || q.opts[q.ans];
+            items.push({ id: q.id, tag: q.tag, ok: isOk, chosen: chosenShort, answer: ansShort });
+            if (isOk) {
+              ok += 1;
+              correctTags.push(q.tag);
+            } else {
+              bad += 1;
+              wrongTags.push(q.tag + '·误选' + chosenShort);
+            }
           }
         });
         var raw = ok * RULE.correct + bad * RULE.wrong + (done === QUESTIONS.length ? (RULE.attendance || 0) : 0);
@@ -1770,11 +1826,128 @@
         return {
           ok: ok, bad: bad, done: done, raw: raw, net: net,
           capped: raw < RULE.floor,
-          wrongText: wrongTags.length ? wrongTags.join(', ') : '全对'
+          correctText: correctTags.length ? correctTags.join('、') : '无',
+          wrongText: wrongTags.length ? wrongTags.join('、') : '全对 🎉',
+          items: items
         };
       }
 
-      function formatSigned(n) { return (n > 0 ? '+' : '') + String(n); }
+      function loadRemoteScore() {
+        if (!API_BASE) {
+          cumulTextEl.textContent = '🏆 跨天累计结余：离线模式';
+          return;
+        }
+        fetch(API_BASE + '/score?day=' + encodeURIComponent(DAY_CODE))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.ok) throw new Error('bad');
+            syncState.totalScore = d.totalScore;
+            syncState.lifetimeScore = d.lifetimeScore;
+            cumulTextEl.textContent = '🏆 跨天累计结余：' + formatSigned(d.totalScore) + ' 分（已记 ' + (d.completedDays || 0) + ' 天）';
+            cumulFlagEl.textContent = d.daySubmitted ? '今日已入账' : '待交卷';
+          })
+          .catch(function () {
+            cumulTextEl.textContent = '🏆 跨天累计结余：答完自动同步';
+            cumulFlagEl.textContent = '';
+          });
+      }
+
+      function renderSyncUI() {
+        var st = calcStats();
+        rpCloudBox.innerHTML = '';
+        if (syncState.status === 'saving') {
+          rpSyncStatus.className = 'sync-pill';
+          rpSyncStatus.textContent = '⏳ 正在自动统计并写入跨天积分榜...';
+        } else if (syncState.status === 'saved') {
+          rpSyncStatus.className = 'sync-pill';
+          var tot = typeof syncState.totalScore === 'number' ? '｜当前跨天累计结余：' + formatSigned(syncState.totalScore) + ' 分' : '';
+          rpSyncStatus.textContent = (syncState.alreadySubmitted
+            ? '✅ 今日首考成绩已在积分榜中（不重复计分，备注已可更新）'
+            : '✅ 已自动统计并同步给 JK 老师！') + tot;
+          if (typeof syncState.totalScore === 'number') {
+            cumulTextEl.textContent = '🏆 跨天累计结余：' + formatSigned(syncState.totalScore) + ' 分';
+            cumulFlagEl.textContent = '今日已入账';
+          }
+          var noteBtn = document.createElement('button');
+          noteBtn.type = 'button';
+          noteBtn.className = 'feishu-btn';
+          noteBtn.textContent = '💬 保存今日心情/吐槽给 JK 老师';
+          noteBtn.addEventListener('click', function () {
+            var noteVal = (rpNote.value || '').trim();
+            if (!noteVal) {
+              noteBtn.textContent = '先在上方输入框写一句话再点哦';
+              setTimeout(function () { noteBtn.textContent = '💬 保存今日心情/吐槽给 JK 老师'; }, 1600);
+              return;
+            }
+            noteBtn.disabled = true;
+            noteBtn.textContent = '⏳ 正在保存备注...';
+            syncScoreToCloud(true, function (ok) {
+              noteBtn.disabled = false;
+              noteBtn.textContent = ok ? '✅ 心情备注已同步给 JK 老师！' : '⚠️ 保存失败，点此重试';
+            });
+          });
+          rpCloudBox.appendChild(noteBtn);
+        } else if (syncState.status === 'error') {
+          rpSyncStatus.className = 'sync-pill err';
+          rpSyncStatus.textContent = '⚠️ 自动同步暂时受网络波动影响，可点下方重试（或复制战绩发微信）';
+          var retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'feishu-btn';
+          retryBtn.textContent = '🔄 重新自动同步至积分榜';
+          retryBtn.addEventListener('click', function () { syncScoreToCloud(false); });
+          rpCloudBox.appendChild(retryBtn);
+        } else {
+          rpSyncStatus.className = 'sync-pill';
+          rpSyncStatus.textContent = '📌 全部 5 题作答后将自动统计积分与对错明细';
+        }
+        rpDetail.innerHTML = '<strong>天次：</strong>' + DAY_CODE +
+          '<br><strong>计分规则：</strong>档位 B（答对 +2 / 答错 -2 / 单日封顶 -6）' +
+          (typeof syncState.totalScore === 'number'
+            ? '<br><strong>跨天累计结余池：</strong>' + formatSigned(syncState.totalScore) + ' 分'
+            : '');
+      }
+
+      function syncScoreToCloud(isNoteUpdate, cb) {
+        if (!API_BASE) return;
+        var st = calcStats();
+        if (st.done < QUESTIONS.length) return;
+        if (!isNoteUpdate) {
+          syncState.status = 'saving';
+          renderSyncUI();
+        }
+        fetch(API_BASE + '/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            day: DAY_CODE,
+            correct: st.ok,
+            wrong: st.bad,
+            netScore: st.net,
+            correctList: st.correctText,
+            wrongList: st.wrongText,
+            items: st.items,
+            note: (rpNote.value || '').trim()
+          })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(function (d) {
+          if (!d || !d.ok) throw new Error('API error');
+          syncState.status = 'saved';
+          syncState.totalScore = d.totalScore;
+          syncState.lifetimeScore = d.lifetimeScore;
+          syncState.alreadySubmitted = !!d.alreadySubmitted;
+          renderSyncUI();
+          if (cb) cb(true);
+        }).catch(function (err) {
+          if (!isNoteUpdate) {
+            syncState.status = 'error';
+            syncState.error = String(err && err.message || err);
+            renderSyncUI();
+          }
+          if (cb) cb(false);
+        });
+      }
 
       function updateBanner() {
         var st = calcStats();
@@ -1830,6 +2003,11 @@
             answers[cur] = i;
             updateBanner();
             renderQuestion();
+            var latest = calcStats();
+            if (latest.done === QUESTIONS.length && !autoTriggered) {
+              autoTriggered = true;
+              syncScoreToCloud(false);
+            }
           });
           optsEl.appendChild(btn);
         });
@@ -1859,7 +2037,7 @@
 
         prevBtn.disabled = cur === 0;
         if (st.done === QUESTIONS.length) {
-          nextBtn.textContent = cur === QUESTIONS.length - 1 ? '🏁 交卷看战报' : '下一题 →';
+          nextBtn.textContent = cur === QUESTIONS.length - 1 ? '🏁 查看自动统计战报' : '下一题 →';
           nextBtn.disabled = false;
         } else {
           nextBtn.textContent = cur === QUESTIONS.length - 1 ? '还有题未答' : '下一题 →';
@@ -1868,100 +2046,15 @@
         renderDots();
       }
 
-      function buildFeishuFormUrl(st, note) {
-        var base = (window.FEISHU_CONFIG.formUrl || '').trim();
-        if (!base) return '';
-        var sep = base.indexOf('?') === -1 ? '?' : '&';
-        var pairs = [
-          ['prefill_天次', DAY_CODE], ['hide_天次', '1'],
-          ['prefill_答对数', String(st.ok)], ['hide_答对数', '1'],
-          ['prefill_答错数', String(st.bad)], ['hide_答错数', '1'],
-          ['prefill_当日净积分', String(st.net)], ['hide_当日净积分', '1'],
-          ['prefill_错题明细', st.wrongText], ['hide_错题明细', '1']
-        ];
-        if (note) pairs.push(['prefill_今日心情或吐槽', note]);
-        return base + sep + pairs.map(function (kv) {
-          return encodeURIComponent(kv[0]) + '=' + encodeURIComponent(kv[1]);
-        }).join('&');
-      }
-
       function buildReportText(st, note) {
         return [
-          '【粤语学习交卷战报】' + DAY_CODE + '（档位B：+2/-2）',
-          '答对：' + st.ok + ' 题｜答错：' + st.bad + ' 题',
-          '当日净积分：' + formatSigned(st.net) + ' 分' + (st.capped ? '（触发单日封顶 -6）' : ''),
-          '错题明细：' + st.wrongText,
-          '今日心情/吐槽：' + (note || '无')
-        ].join('\n');
-      }
-
-      function renderFeishuActions() {
-        var st = calcStats();
-        var note = (rpNote.value || '').trim();
-        rpFeishuBox.innerHTML = '';
-        var proxy = (window.FEISHU_CONFIG.webhookProxyUrl || '').trim();
-        var formUrl = (window.FEISHU_CONFIG.formUrl || '').trim();
-
-        if (proxy) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'feishu-btn';
-          btn.disabled = webhookSubmitted;
-          btn.textContent = webhookSubmitted ? '✅ 已自动提交到飞书积分榜' : '🚀 一键提交成绩到飞书积分榜';
-          btn.addEventListener('click', function () {
-            if (webhookSubmitted) return;
-            btn.disabled = true;
-            btn.textContent = '⏳ 正在提交到飞书...';
-            fetch(proxy, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                day: DAY_CODE, correct: st.ok, wrong: st.bad,
-                netScore: st.net, wrongList: st.wrongText, note: note
-              })
-            }).then(function (res) {
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              webhookSubmitted = true;
-              btn.textContent = '✅ 已自动写入飞书积分榜！';
-            }).catch(function () {
-              btn.disabled = false;
-              btn.textContent = '⚠️ 提交失败，点此重试（或先点下方复制发微信）';
-            });
-          });
-          rpFeishuBox.appendChild(btn);
-        } else if (formUrl) {
-          var fullUrl = buildFeishuFormUrl(st, note);
-          var link = document.createElement('a');
-          link.className = 'feishu-btn';
-          link.href = fullUrl;
-          if (window.self !== window.top) {
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-          }
-          link.textContent = '📤 一键打开飞书预填表单交卷';
-          rpFeishuBox.appendChild(link);
-
-          var copyLinkBtn = document.createElement('button');
-          copyLinkBtn.type = 'button';
-          copyLinkBtn.className = 'copy-report-btn';
-          copyLinkBtn.textContent = '🔗 复制飞书预填链接（微信内打不开时备用）';
-          copyLinkBtn.addEventListener('click', function () {
-            window.CantoCopy(fullUrl, function (ok) {
-              copyLinkBtn.classList.add('copied');
-              copyLinkBtn.textContent = ok ? '✅ 已复制链接，粘到微信点开即可提交' : '已生成链接，请从下方文本框复制';
-              if (!ok) {
-                rpFallbackTa.value = fullUrl;
-                rpFallbackTa.classList.add('show');
-              }
-            });
-          });
-          rpFeishuBox.appendChild(copyLinkBtn);
-        } else {
-          var hint = document.createElement('div');
-          hint.className = 'feishu-hint';
-          hint.innerHTML = '<strong>📌 飞书多维表格入口已预留：</strong>待 JK 老师按指南建表并提供表单链接（或 Webhook 代理地址）后，此处将自动激活一键交卷。今晚可先点下方按钮一键复制战绩发微信！';
-          rpFeishuBox.appendChild(hint);
-        }
+          '【粤语学习自动战报】' + DAY_CODE + '（档位B：+2/-2）',
+          '答对：' + st.ok + ' 题｜答错：' + st.bad + ' 题｜当日净积分：' + formatSigned(st.net) + ' 分',
+          (typeof syncState.totalScore === 'number' ? '跨天累计结余池：' + formatSigned(syncState.totalScore) + ' 分' : ''),
+          '✅ 答对明细：' + st.correctText,
+          '❌ 错题明细：' + st.wrongText,
+          '💬 今日心情/吐槽：' + (note || '无')
+        ].filter(Boolean).join('\n');
       }
 
       function showReport() {
@@ -1973,9 +2066,14 @@
         rpScore.textContent = formatSigned(st.net) + ' 分';
         rpScore.className = 'report-score-big ' + (st.net >= 0 ? 'pos' : 'neg');
         rpSub.textContent = '答对 ' + st.ok + ' 题 (+' + (st.ok * RULE.correct) + ') · 答错 ' + st.bad + ' 题 (' + (st.bad * RULE.wrong) + ')' + (st.capped ? ' · 已触发最低封顶 -6' : '');
-        rpDetail.innerHTML = '<strong>天次：</strong>' + DAY_CODE + '<br><strong>错题明细：</strong>' + st.wrongText +
-          '<br><strong>计分规则：</strong>档位 B（答对 +2 / 答错 -2 / 最低 -6）';
-        renderFeishuActions();
+        rpOkBox.innerHTML = '<strong>✅ 答对部分（' + st.ok + ' 题）：</strong>' + st.correctText;
+        rpBadBox.innerHTML = '<strong>❌ 错题部分（' + st.bad + ' 题）：</strong>' + st.wrongText;
+        if (syncState.status === 'idle') {
+          autoTriggered = true;
+          syncScoreToCloud(false);
+        } else {
+          renderSyncUI();
+        }
       }
 
       playNormalBtn.addEventListener('click', function () {
@@ -1997,7 +2095,6 @@
           showReport();
         }
       });
-      rpNote.addEventListener('input', renderFeishuActions);
       rpReviewBtn.addEventListener('click', function () {
         reportBox.classList.remove('show');
         cardBox.style.display = 'block';
@@ -2009,10 +2106,10 @@
         window.CantoCopy(text, function (ok) {
           if (ok) {
             rpCopyBtn.classList.add('copied');
-            rpCopyBtn.textContent = '✅ 已复制战绩，直接去微信粘贴发送！';
+            rpCopyBtn.textContent = '✅ 已复制战绩，可直接去微信粘贴！';
             setTimeout(function () {
               rpCopyBtn.classList.remove('copied');
-              rpCopyBtn.textContent = '📋 一键复制今日战绩发给 JK 老师';
+              rpCopyBtn.textContent = '📋 复制今日战绩发微信（可选）';
             }, 2200);
           } else {
             rpFallbackTa.value = text;
@@ -2025,6 +2122,7 @@
 
       updateBanner();
       renderQuestion();
+      loadRemoteScore();
     })();
   </script>
   <!-- QUIZ_PANEL_JS_END -->
