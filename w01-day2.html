@@ -927,6 +927,7 @@
   }
   .pron-sub-btn.ref { border-color: #c2e3dd; color: var(--teal); background: #f4fbfa; }
   .pron-sub-btn.playing { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .pron-sub-btn.retry { border-color: #ebb0a2; color: var(--accent-dark); background: #fff5f1; flex-basis: 100%; }
   .pron-status {
     margin-top: 9px;
     font-size: 12.5px;
@@ -1188,6 +1189,7 @@
             <div class="pron-playback" id="pron-playback">
               <button class="pron-sub-btn" id="pron-play-me" type="button">🔊 回放我刚读的</button>
               <button class="pron-sub-btn ref" id="pron-play-ref" type="button">🔊 对照香港女声</button>
+              <button class="pron-sub-btn retry" id="pron-retry-btn" type="button" style="display:none;">🔄 用刚才的录音重新打分</button>
             </div>
             <div class="pron-status" id="pron-status"></div>
             <div class="pron-result" id="pron-result">
@@ -2388,6 +2390,7 @@
       var playbackRow = document.getElementById('pron-playback');
       var playMeBtn = document.getElementById('pron-play-me');
       var playRefBtn = document.getElementById('pron-play-ref');
+      var retryBtn = document.getElementById('pron-retry-btn');
       var statusEl = document.getElementById('pron-status');
       var resultEl = document.getElementById('pron-result');
       var ringEl = document.getElementById('pron-ring');
@@ -2493,6 +2496,34 @@
             down[k] = sum / (end - start);
           }
         }
+        // 自动裁剪首尾静音，大幅减小手机端上传体积（保留前后缓冲防切音）
+        var peak = 0;
+        for (var q = 0; q < down.length; q++) {
+          var a = Math.abs(down[q]);
+          if (a > peak) peak = a;
+        }
+        var win = Math.max(1, Math.round(dstRate * 0.02)); // 20ms
+        var thr = Math.max(0.012, peak * 0.08);
+        var firstSpeech = -1, lastSpeech = -1;
+        for (var w = 0; w < down.length; w += win) {
+          var wEnd = Math.min(down.length, w + win);
+          var sq = 0;
+          for (var u = w; u < wEnd; u++) sq += down[u] * down[u];
+          var rmsW = Math.sqrt(sq / Math.max(1, wEnd - w));
+          if (rmsW >= thr) {
+            if (firstSpeech < 0) firstSpeech = w;
+            lastSpeech = wEnd;
+          }
+        }
+        if (firstSpeech >= 0 && lastSpeech > firstSpeech) {
+          var padBefore = Math.round(dstRate * 0.18);
+          var padAfter = Math.round(dstRate * 0.22);
+          var sIdx = Math.max(0, firstSpeech - padBefore);
+          var eIdx = Math.min(down.length, lastSpeech + padAfter);
+          if (eIdx - sIdx >= Math.round(dstRate * 0.45)) {
+            down = down.subarray(sIdx, eIdx);
+          }
+        }
         var buf = new ArrayBuffer(44 + down.length * 2);
         var view = new DataView(buf);
         function writeStr(pos, str) {
@@ -2575,6 +2606,9 @@
           playbackRow.classList.add('show');
         } else {
           playbackRow.classList.remove('show');
+        }
+        if (retryBtn) {
+          retryBtn.style.display = (entry && entry.canRetry && entry.lastPayload) ? 'inline-block' : 'none';
         }
         renderResult(entry ? entry.result : null);
       }
@@ -2700,39 +2734,50 @@
           try { URL.revokeObjectURL(prevEntry.audioUrl); } catch (e) {}
         }
         var audioUrl = URL.createObjectURL(blob);
+        var b64 = uint8ToBase64(wavBytes);
+        var payloadObj = {
+          day: DAY_CODE,
+          cardIndex: targetIdx,
+          text: targetCard.canto,
+          jyutping: targetCard.jp,
+          floors: targetCard.floors,
+          tip: targetCard.tip,
+          audioBase64: b64,
+          mimeType: 'audio/wav',
+          durationMs: durationMs,
+          testMode: IS_TEST
+        };
         cacheByIdx[targetIdx] = {
           best: prevEntry ? prevEntry.best : undefined,
           result: prevEntry ? prevEntry.result : null,
-          audioUrl: audioUrl
+          audioUrl: audioUrl,
+          lastPayload: payloadObj,
+          canRetry: false
         };
-        if (targetIdx === currentIdx) playbackRow.classList.add('show');
+        if (targetIdx === currentIdx) {
+          playbackRow.classList.add('show');
+          if (retryBtn) retryBtn.style.display = 'none';
+        }
+        sendAssessment(targetIdx, payloadObj);
+      }
 
+      function sendAssessment(targetIdx, payloadObj) {
+        if (isAssessing || !payloadObj) return;
         isAssessing = true;
         recBtn.disabled = true;
         recBtn.classList.remove('recording');
         recBtn.textContent = '✨ AI 粤语老师正在认真听并打分...';
-        setStatus('录音已保存（可先回放），正在评定声调与逐字发音（约 3–5 秒）...', 'info');
+        if (retryBtn) retryBtn.style.display = 'none';
+        setStatus('录音已保存（可先回放），正在评定声调与逐字发音（约 2–6 秒）...', 'info');
 
-        var b64 = uint8ToBase64(wavBytes);
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var abortTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 22000) : null;
+        var abortTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
 
         fetch(API_BASE + '/pronunciation/assess', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: ctrl ? ctrl.signal : undefined,
-          body: JSON.stringify({
-            day: DAY_CODE,
-            cardIndex: targetIdx,
-            text: targetCard.canto,
-            jyutping: targetCard.jp,
-            floors: targetCard.floors,
-            tip: targetCard.tip,
-            audioBase64: b64,
-            mimeType: 'audio/wav',
-            durationMs: durationMs,
-            testMode: IS_TEST
-          })
+          body: JSON.stringify(payloadObj)
         }).then(function (r) {
           return r.json().catch(function () { return { ok: false, error: '返回解析失败' }; });
         }).then(function (data) {
@@ -2741,6 +2786,7 @@
           }
           var entry = cacheByIdx[targetIdx] || {};
           entry.result = data;
+          entry.canRetry = false;
           if (!data.isSilentOrMismatch) {
             entry.best = typeof entry.best === 'number' ? Math.max(entry.best, data.overall) : data.overall;
           }
@@ -2750,10 +2796,16 @@
             renderCardCache();
           }
         }).catch(function (err) {
+          var entry = cacheByIdx[targetIdx] || {};
+          entry.canRetry = true;
+          cacheByIdx[targetIdx] = entry;
           var msg = (err && err.name === 'AbortError')
-            ? 'AI 评分等待超时啦，你的录音已保留，可以直接再试一次～'
-            : ((err && err.message) || '网络连接稍慢，请重试一次');
-          if (targetIdx === currentIdx) setStatus(msg, 'err');
+            ? 'AI 评分刚才响应较慢，录音已保留——直接点上方「🔄 用刚才的录音重新打分」即可，不用重读～'
+            : ((err && err.message) || '网络连接稍慢，请点「🔄 用刚才的录音重新打分」再试一次');
+          if (targetIdx === currentIdx) {
+            setStatus(msg, 'err');
+            if (retryBtn && entry.lastPayload) retryBtn.style.display = 'inline-block';
+          }
         }).finally(function () {
           if (abortTimer) clearTimeout(abortTimer);
           isAssessing = false;
@@ -2782,6 +2834,15 @@
         userAudio.onerror = stopUserAudio;
         userAudio.play().catch(stopUserAudio);
       });
+
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () {
+          var entry = cacheByIdx[currentIdx];
+          if (entry && entry.lastPayload && !isRecording && !isAssessing) {
+            sendAssessment(currentIdx, entry.lastPayload);
+          }
+        });
+      }
 
       playRefBtn.addEventListener('click', function () {
         if (!currentCard) return;
