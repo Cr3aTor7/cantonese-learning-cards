@@ -824,6 +824,210 @@
   .rw-box.ok { background: #e8f7ee; color: #165933; border: 1px solid #c6ebd5; }
   .rw-box.bad { background: #fdecec; color: #8c2222; border: 1px solid #f4cccc; }
 
+  /* PRON_COACH_CSS_START */
+  .pron-box {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1.5px solid #e7d9ce;
+    border-radius: var(--radius);
+    padding: 15px 14px;
+    box-shadow: var(--shadow);
+  }
+  .pron-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .pron-title { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .pron-best {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    display: none;
+  }
+  .pron-best.show { display: inline-block; }
+  .pron-target {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    background: #faf5ef;
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pron-target strong { color: var(--ink); font-size: 14px; }
+  .pron-ctrl-row { display: flex; gap: 8px; align-items: center; }
+  .pron-rec-btn {
+    flex: 1;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #df5b42 0%, #c84730 100%);
+    box-shadow: 0 5px 14px rgba(223, 91, 66, 0.28);
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .pron-rec-btn:active { transform: scale(0.98); }
+  .pron-rec-btn.recording {
+    background: linear-gradient(135deg, #c92d2d 0%, #a51f1f 100%);
+    animation: pronPulse 1.1s infinite;
+  }
+  .pron-rec-btn:disabled { opacity: 0.65; cursor: not-allowed; animation: none; }
+  @keyframes pronPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201, 45, 45, 0.42); }
+    50% { box-shadow: 0 0 0 9px rgba(201, 45, 45, 0); }
+  }
+  .pron-meter {
+    display: none;
+    height: 7px;
+    border-radius: 999px;
+    background: #f2e6dc;
+    overflow: hidden;
+    margin-top: 9px;
+  }
+  .pron-meter.show { display: block; }
+  .pron-meter-bar {
+    height: 100%;
+    width: 6%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1f8578 0%, #df5b42 100%);
+    transition: width 0.08s linear;
+  }
+  .pron-playback {
+    display: none;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pron-playback.show { display: flex; }
+  .pron-sub-btn {
+    flex: 1;
+    min-width: 120px;
+    border: 1.5px solid #e4d3c5;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pron-sub-btn.ref { border-color: #c2e3dd; color: var(--teal); background: #f4fbfa; }
+  .pron-sub-btn.playing { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .pron-status {
+    margin-top: 9px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    display: none;
+  }
+  .pron-status.show { display: block; }
+  .pron-status.err { color: #b62d2d; background: #fdecec; padding: 8px 10px; border-radius: 10px; }
+  .pron-status.info { color: #166a5f; background: #eef8f6; padding: 8px 10px; border-radius: 10px; }
+  .pron-result {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #eadbd0;
+  }
+  .pron-result.show { display: block; }
+  .pron-score-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .pron-ring {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 900;
+    border: 3px solid #49b374;
+    background: #eaf8f0;
+    color: #166337;
+  }
+  .pron-ring.warn { border-color: #d99426; background: #fdf5e4; color: #8c5a0d; }
+  .pron-ring.bad { border-color: #df5b42; background: #fdeee9; color: #a12c1a; }
+  .pron-ring-num { font-size: 24px; line-height: 1; }
+  .pron-ring-lbl { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+  .pron-subs {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .pron-sub-stat {
+    background: #faf5ef;
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+  .pron-sub-stat .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .pron-sub-stat .v { font-size: 16px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .pron-chars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 10px;
+  }
+  .pron-char {
+    border-radius: 11px;
+    padding: 6px 8px;
+    text-align: center;
+    min-width: 48px;
+    border: 1px solid #ccead7;
+    background: #eefaf2;
+    color: #155c32;
+  }
+  .pron-char.warn { border-color: #f0d79c; background: #fef8e8; color: #8a580a; }
+  .pron-char.bad { border-color: #f3c1c1; background: #fdecec; color: #9c2424; }
+  .pron-char .ch { font-size: 16px; font-weight: 800; line-height: 1.15; }
+  .pron-char .jp { font-size: 10.5px; opacity: 0.85; }
+  .pron-char .sc { font-size: 11px; font-weight: 800; margin-top: 1px; }
+  .pron-char-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+  .pron-char-note {
+    font-size: 12px;
+    color: #824417;
+    background: #fff7ec;
+    border-left: 3px solid #df8b3e;
+    padding: 5px 8px;
+    border-radius: 0 8px 8px 0;
+  }
+  .pron-fb {
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  .pron-fb.praise { background: #e8f7ee; color: #165933; }
+  .pron-fb.advice { background: #fff5ed; color: #6e3b1b; }
+  .pron-heard { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  /* PRON_COACH_CSS_END */
+
   @media (max-width: 360px) {
     body { padding: 12px 10px 36px; }
     .top-header h1 { font-size: 17.5px; }
@@ -966,6 +1170,46 @@
             <button class="nav-btn primary" id="dk-next" type="button">下一张 →</button>
           </div>
           <div class="swipe-tip">提示：手机上直接左右滑动卡片即可翻页</div>
+
+          <!-- PRON_COACH_HTML_START -->
+          <div class="pron-box" id="pron-coach-box">
+            <div class="pron-head">
+              <span class="pron-title">🎙️ 跟读 AI 发音打分</span>
+              <span class="pron-best" id="pron-best"></span>
+            </div>
+            <div class="pron-target">
+              <span>当前跟读：<strong id="pron-target-text"></strong></span>
+              <span id="pron-target-jp" style="font-size:12px;color:#1f8578;font-weight:700;"></span>
+            </div>
+            <div class="pron-ctrl-row">
+              <button class="pron-rec-btn" id="pron-rec-btn" type="button">🎙️ 点我跟读，AI 帮你打分</button>
+            </div>
+            <div class="pron-meter" id="pron-meter"><div class="pron-meter-bar" id="pron-meter-bar"></div></div>
+            <div class="pron-playback" id="pron-playback">
+              <button class="pron-sub-btn" id="pron-play-me" type="button">🔊 回放我刚读的</button>
+              <button class="pron-sub-btn ref" id="pron-play-ref" type="button">🔊 对照香港女声</button>
+            </div>
+            <div class="pron-status" id="pron-status"></div>
+            <div class="pron-result" id="pron-result">
+              <div class="pron-score-top">
+                <div class="pron-ring" id="pron-ring">
+                  <div class="pron-ring-num" id="pron-overall">0</div>
+                  <div class="pron-ring-lbl">综合分</div>
+                </div>
+                <div class="pron-subs">
+                  <div class="pron-sub-stat"><div class="k">声调</div><div class="v" id="pron-tone">-</div></div>
+                  <div class="pron-sub-stat"><div class="k">声韵</div><div class="v" id="pron-seg">-</div></div>
+                  <div class="pron-sub-stat"><div class="k">流畅</div><div class="v" id="pron-flu">-</div></div>
+                </div>
+              </div>
+              <div class="pron-chars" id="pron-chars"></div>
+              <div class="pron-char-notes" id="pron-char-notes"></div>
+              <div class="pron-fb praise" id="pron-praise"></div>
+              <div class="pron-fb advice" id="pron-advice"></div>
+              <div class="pron-heard" id="pron-heard"></div>
+            </div>
+          </div>
+          <!-- PRON_COACH_HTML_END -->
         </div>
 
         <div class="list-wrap" id="dk-list-mode"></div>
@@ -1591,6 +1835,10 @@
         nextBtn.textContent = idx === CARDS.length - 1 ? '已到末张' : '下一张 →';
         nextBtn.disabled = idx === CARDS.length - 1;
         renderDots();
+        window.DAY_CURRENT_CARD = { card: c, index: idx };
+        if (window.CantoPronCoach && typeof window.CantoPronCoach.setCard === 'function') {
+          window.CantoPronCoach.setCard(c, idx);
+        }
         setTimeout(syncCardHeight, 0);
       }
 
@@ -2124,6 +2372,453 @@
     })();
   </script>
   <!-- QUIZ_PANEL_JS_END -->
+
+  <!-- PRON_COACH_JS_START -->
+  <script>
+    (function initPronCoach() {
+      var box = document.getElementById('pron-coach-box');
+      if (!box) return;
+
+      var recBtn = document.getElementById('pron-rec-btn');
+      var bestEl = document.getElementById('pron-best');
+      var targetTextEl = document.getElementById('pron-target-text');
+      var targetJpEl = document.getElementById('pron-target-jp');
+      var meterEl = document.getElementById('pron-meter');
+      var meterBar = document.getElementById('pron-meter-bar');
+      var playbackRow = document.getElementById('pron-playback');
+      var playMeBtn = document.getElementById('pron-play-me');
+      var playRefBtn = document.getElementById('pron-play-ref');
+      var statusEl = document.getElementById('pron-status');
+      var resultEl = document.getElementById('pron-result');
+      var ringEl = document.getElementById('pron-ring');
+      var overallEl = document.getElementById('pron-overall');
+      var toneEl = document.getElementById('pron-tone');
+      var segEl = document.getElementById('pron-seg');
+      var fluEl = document.getElementById('pron-flu');
+      var charsEl = document.getElementById('pron-chars');
+      var charNotesEl = document.getElementById('pron-char-notes');
+      var praiseEl = document.getElementById('pron-praise');
+      var adviceEl = document.getElementById('pron-advice');
+      var heardEl = document.getElementById('pron-heard');
+
+      var API_BASE = (window.SCORE_API_BASE || 'https://api.canton2027.xyz').replace(/\/+$/, '');
+      var DAY_CODE = (window.DAY2_META && window.DAY2_META.dayCode) || 'W01_Day3';
+      var IS_TEST = false;
+      try {
+        var qs = new URLSearchParams(window.location.search);
+        if (qs.get('api')) API_BASE = qs.get('api').replace(/\/+$/, '');
+        if (qs.get('test') === '1') IS_TEST = true;
+      } catch (e) {}
+
+      var currentCard = null;
+      var currentIdx = 0;
+      var cacheByIdx = {}; // idx -> { best, result, audioUrl }
+      var isRecording = false;
+      var isAssessing = false;
+      var recStartMs = 0;
+      var recTimer = null;
+      var recAutoStop = null;
+      var mediaStream = null;
+      var audioCtx = null;
+      var sourceNode = null;
+      var processorNode = null;
+      var zeroGain = null;
+      var pcmChunks = [];
+      var inputSampleRate = 44100;
+      var userAudio = null;
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function setStatus(msg, cls) {
+        if (!msg) {
+          statusEl.className = 'pron-status';
+          statusEl.textContent = '';
+          return;
+        }
+        statusEl.className = 'pron-status show' + (cls ? ' ' + cls : '');
+        statusEl.textContent = msg;
+      }
+
+      function stopUserAudio() {
+        if (userAudio) {
+          try { userAudio.pause(); userAudio.currentTime = 0; } catch (e) {}
+          userAudio = null;
+        }
+        playMeBtn.classList.remove('playing');
+        playMeBtn.textContent = '🔊 回放我刚读的';
+      }
+
+      function cleanupMic() {
+        if (recTimer) { clearInterval(recTimer); recTimer = null; }
+        if (recAutoStop) { clearTimeout(recAutoStop); recAutoStop = null; }
+        try { if (processorNode) { processorNode.disconnect(); processorNode.onaudioprocess = null; } } catch (e) {}
+        try { if (sourceNode) sourceNode.disconnect(); } catch (e) {}
+        try { if (zeroGain) zeroGain.disconnect(); } catch (e) {}
+        if (mediaStream) {
+          try { mediaStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        }
+        try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close(); } catch (e) {}
+        processorNode = null;
+        sourceNode = null;
+        zeroGain = null;
+        mediaStream = null;
+        audioCtx = null;
+        isRecording = false;
+        meterEl.classList.remove('show');
+        meterBar.style.width = '6%';
+      }
+
+      function downsampleAndEncodeWav(chunks, srcRate, dstRate) {
+        var totalLen = 0;
+        for (var i = 0; i < chunks.length; i++) totalLen += chunks[i].length;
+        var merged = new Float32Array(totalLen);
+        var offset = 0;
+        for (var j = 0; j < chunks.length; j++) {
+          merged.set(chunks[j], offset);
+          offset += chunks[j].length;
+        }
+        var ratio = srcRate / dstRate;
+        var newLen = Math.max(1, Math.round(merged.length / ratio));
+        var down = new Float32Array(newLen);
+        for (var k = 0; k < newLen; k++) {
+          var start = Math.floor(k * ratio);
+          var end = Math.min(merged.length, Math.floor((k + 1) * ratio));
+          if (end <= start) {
+            down[k] = merged[Math.min(start, merged.length - 1)] || 0;
+          } else {
+            var sum = 0;
+            for (var p = start; p < end; p++) sum += merged[p];
+            down[k] = sum / (end - start);
+          }
+        }
+        var buf = new ArrayBuffer(44 + down.length * 2);
+        var view = new DataView(buf);
+        function writeStr(pos, str) {
+          for (var s = 0; s < str.length; s++) view.setUint8(pos + s, str.charCodeAt(s));
+        }
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + down.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // Mono
+        view.setUint32(24, dstRate, true);
+        view.setUint32(28, dstRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, down.length * 2, true);
+        var idxOut = 44;
+        for (var m = 0; m < down.length; m++) {
+          var sample = Math.max(-1, Math.min(1, down[m]));
+          view.setInt16(idxOut, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          idxOut += 2;
+        }
+        return new Uint8Array(buf);
+      }
+
+      function uint8ToBase64(bytes) {
+        var chunks = [];
+        var step = 0x8000;
+        for (var i = 0; i < bytes.length; i += step) {
+          chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + step)));
+        }
+        return btoa(chunks.join(''));
+      }
+
+      function renderResult(res) {
+        if (!res) {
+          resultEl.classList.remove('show');
+          return;
+        }
+        var score = Number(res.overall) || 0;
+        overallEl.textContent = String(score);
+        ringEl.className = 'pron-ring' + (score >= 80 ? '' : (score >= 60 ? ' warn' : ' bad'));
+        toneEl.textContent = String(res.toneScore != null ? res.toneScore : score);
+        segEl.textContent = String(res.segmentScore != null ? res.segmentScore : score);
+        fluEl.textContent = String(res.fluencyScore != null ? res.fluencyScore : score);
+
+        var chars = Array.isArray(res.chars) ? res.chars : [];
+        charsEl.innerHTML = chars.map(function (c) {
+          var cls = c.status === 'bad' ? ' bad' : (c.status === 'warn' ? ' warn' : '');
+          return '<div class="pron-char' + cls + '">' +
+            '<div class="ch">' + esc(c.char) + '</div>' +
+            (c.jyutping ? '<div class="jp">' + esc(c.jyutping) + '</div>' : '') +
+            '<div class="sc">' + esc(c.score) + '</div>' +
+            '</div>';
+        }).join('');
+
+        var notes = chars.filter(function (c) { return c.note && c.score < 80; });
+        charNotesEl.innerHTML = notes.map(function (c) {
+          return '<div class="pron-char-note"><strong>「' + esc(c.char) + '」</strong>' +
+            (c.jyutping ? '（' + esc(c.jyutping) + '）' : '') + '：' + esc(c.note) + '</div>';
+        }).join('');
+
+        praiseEl.textContent = '✨ ' + (res.praise || '勇敢开口读出来就很棒！');
+        adviceEl.textContent = '🎯 ' + (res.advice || '对照香港女声慢速再听一遍，稳住声调楼层～');
+        heardEl.textContent = res.heard ? ('👂 AI 听到的内容：' + res.heard) : '';
+        resultEl.classList.add('show');
+      }
+
+      function renderCardCache() {
+        var entry = cacheByIdx[currentIdx];
+        if (entry && typeof entry.best === 'number') {
+          bestEl.textContent = '本卡最高 ' + entry.best + ' 分';
+          bestEl.classList.add('show');
+        } else {
+          bestEl.classList.remove('show');
+        }
+        if (entry && entry.audioUrl) {
+          playbackRow.classList.add('show');
+        } else {
+          playbackRow.classList.remove('show');
+        }
+        renderResult(entry ? entry.result : null);
+      }
+
+      function resetIdleBtn() {
+        recBtn.classList.remove('recording');
+        recBtn.disabled = false;
+        recBtn.textContent = '🎙️ 点我跟读，AI 帮你打分';
+      }
+
+      function startRecording() {
+        if (isAssessing || !currentCard) return;
+        stopUserAudio();
+        if (window.CantoAudio && window.CantoAudio.stop) window.CantoAudio.stop();
+
+        var inIframe = false;
+        try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+        if (inIframe) {
+          setStatus('当前备用页面嵌套在预览框内不支持麦克风，请打开主链接（cr3ator7.github.io）或点右上角「在默认浏览器打开」即可录音打分～', 'err');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus('当前浏览器暂不支持网页录音，请点微信右上角「···」选择「在默认浏览器打开」再试～', 'err');
+          return;
+        }
+
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) {
+          setStatus('当前设备不支持音频采集，请换用手机自带浏览器打开。', 'err');
+          return;
+        }
+
+        recBtn.disabled = true;
+        recBtn.textContent = '正在申请麦克风权限...';
+        setStatus('如弹出麦克风授权提示，请点「允许」～', 'info');
+
+        // 先在用户手势中创建 AudioContext，确保 iOS Safari/微信顺利解锁
+        try {
+          audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {
+          audioCtx = null;
+        }
+
+        navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        }).then(function (stream) {
+          mediaStream = stream;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          inputSampleRate = audioCtx.sampleRate || 44100;
+          pcmChunks = [];
+
+          sourceNode = audioCtx.createMediaStreamSource(stream);
+          processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+          zeroGain = audioCtx.createGain();
+          zeroGain.gain.value = 0;
+
+          processorNode.onaudioprocess = function (ev) {
+            if (!isRecording) return;
+            var ch = ev.inputBuffer.getChannelData(0);
+            pcmChunks.push(new Float32Array(ch));
+            var sum = 0;
+            for (var i = 0; i < ch.length; i += 8) sum += ch[i] * ch[i];
+            var rms = Math.sqrt(sum / Math.max(1, ch.length / 8));
+            var pct = Math.min(100, Math.max(8, Math.round(rms * 360)));
+            meterBar.style.width = pct + '%';
+          };
+
+          sourceNode.connect(processorNode);
+          processorNode.connect(zeroGain);
+          zeroGain.connect(audioCtx.destination);
+
+          isRecording = true;
+          recStartMs = Date.now();
+          recBtn.disabled = false;
+          recBtn.classList.add('recording');
+          meterEl.classList.add('show');
+          setStatus('正在听你读「' + currentCard.canto + '」，读完点红色按钮结束并打分～', 'info');
+
+          recTimer = setInterval(function () {
+            var sec = ((Date.now() - recStartMs) / 1000).toFixed(1);
+            recBtn.textContent = '⏹ 录音中 ' + sec + 's · 点此停止并打分';
+          }, 120);
+          recBtn.textContent = '⏹ 录音中 0.0s · 点此停止并打分';
+
+          recAutoStop = setTimeout(function () {
+            if (isRecording) stopAndAssess();
+          }, 9000);
+        }).catch(function (err) {
+          cleanupMic();
+          resetIdleBtn();
+          var name = (err && err.name) || '';
+          if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+            setStatus('未获得麦克风权限：请在手机系统/微信设置中允许麦克风，或点右上角「在默认浏览器打开」后再试。', 'err');
+          } else if (name === 'NotFoundError') {
+            setStatus('未检测到可用麦克风设备，请检查手机录音权限。', 'err');
+          } else {
+            setStatus('无法开启录音（' + (name || '设备限制') + '），可点右上角「在默认浏览器打开」再试。', 'err');
+          }
+        });
+      }
+
+      function stopAndAssess() {
+        if (!isRecording) return;
+        var durationMs = Date.now() - recStartMs;
+        var captured = pcmChunks.slice();
+        var srcRate = inputSampleRate;
+        var targetCard = currentCard;
+        var targetIdx = currentIdx;
+        cleanupMic();
+
+        if (durationMs < 400 || !captured.length) {
+          resetIdleBtn();
+          setStatus('录音时间太短啦（不到半秒），请点按钮完整读完再点停止～', 'err');
+          return;
+        }
+
+        var wavBytes = downsampleAndEncodeWav(captured, srcRate, 16000);
+        var blob = new Blob([wavBytes], { type: 'audio/wav' });
+        var prevEntry = cacheByIdx[targetIdx];
+        if (prevEntry && prevEntry.audioUrl) {
+          try { URL.revokeObjectURL(prevEntry.audioUrl); } catch (e) {}
+        }
+        var audioUrl = URL.createObjectURL(blob);
+        cacheByIdx[targetIdx] = {
+          best: prevEntry ? prevEntry.best : undefined,
+          result: prevEntry ? prevEntry.result : null,
+          audioUrl: audioUrl
+        };
+        if (targetIdx === currentIdx) playbackRow.classList.add('show');
+
+        isAssessing = true;
+        recBtn.disabled = true;
+        recBtn.classList.remove('recording');
+        recBtn.textContent = '✨ AI 粤语老师正在认真听并打分...';
+        setStatus('录音已保存（可先回放），正在评定声调与逐字发音（约 3–5 秒）...', 'info');
+
+        var b64 = uint8ToBase64(wavBytes);
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var abortTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 22000) : null;
+
+        fetch(API_BASE + '/pronunciation/assess', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctrl ? ctrl.signal : undefined,
+          body: JSON.stringify({
+            day: DAY_CODE,
+            cardIndex: targetIdx,
+            text: targetCard.canto,
+            jyutping: targetCard.jp,
+            floors: targetCard.floors,
+            tip: targetCard.tip,
+            audioBase64: b64,
+            mimeType: 'audio/wav',
+            durationMs: durationMs,
+            testMode: IS_TEST
+          })
+        }).then(function (r) {
+          return r.json().catch(function () { return { ok: false, error: '返回解析失败' }; });
+        }).then(function (data) {
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || 'AI 打分暂时不可用，请稍后重试');
+          }
+          var entry = cacheByIdx[targetIdx] || {};
+          entry.result = data;
+          if (!data.isSilentOrMismatch) {
+            entry.best = typeof entry.best === 'number' ? Math.max(entry.best, data.overall) : data.overall;
+          }
+          cacheByIdx[targetIdx] = entry;
+          if (targetIdx === currentIdx) {
+            setStatus('', '');
+            renderCardCache();
+          }
+        }).catch(function (err) {
+          var msg = (err && err.name === 'AbortError')
+            ? 'AI 评分等待超时啦，你的录音已保留，可以直接再试一次～'
+            : ((err && err.message) || '网络连接稍慢，请重试一次');
+          if (targetIdx === currentIdx) setStatus(msg, 'err');
+        }).finally(function () {
+          if (abortTimer) clearTimeout(abortTimer);
+          isAssessing = false;
+          resetIdleBtn();
+        });
+      }
+
+      recBtn.addEventListener('click', function () {
+        if (isRecording) stopAndAssess();
+        else startRecording();
+      });
+
+      playMeBtn.addEventListener('click', function () {
+        var entry = cacheByIdx[currentIdx];
+        if (!entry || !entry.audioUrl) return;
+        if (userAudio && !userAudio.paused) {
+          stopUserAudio();
+          return;
+        }
+        if (window.CantoAudio && window.CantoAudio.stop) window.CantoAudio.stop();
+        stopUserAudio();
+        userAudio = new Audio(entry.audioUrl);
+        playMeBtn.classList.add('playing');
+        playMeBtn.textContent = '⏹ 停止回放';
+        userAudio.onended = stopUserAudio;
+        userAudio.onerror = stopUserAudio;
+        userAudio.play().catch(stopUserAudio);
+      });
+
+      playRefBtn.addEventListener('click', function () {
+        if (!currentCard) return;
+        stopUserAudio();
+        if (window.CantoAudio && window.CantoAudio.play) {
+          window.CantoAudio.play(currentCard.clip, { rate: 1.0, btn: playRefBtn });
+        }
+      });
+
+      // 切换顶部 Tab 时自动停止录音与回放
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (isRecording) { cleanupMic(); resetIdleBtn(); setStatus('', ''); }
+          stopUserAudio();
+        });
+      });
+
+      window.CantoPronCoach = {
+        setCard: function (card, index) {
+          if (isRecording) { cleanupMic(); resetIdleBtn(); }
+          stopUserAudio();
+          currentCard = card;
+          currentIdx = index;
+          targetTextEl.textContent = card ? card.canto : '';
+          targetJpEl.textContent = card ? card.jp : '';
+          setStatus('', '');
+          renderCardCache();
+        }
+      };
+
+      // 若闪卡脚本先于本脚本执行，补同步当前首张卡完整数据
+      if (window.DAY_CURRENT_CARD && window.DAY_CURRENT_CARD.card) {
+        window.CantoPronCoach.setCard(window.DAY_CURRENT_CARD.card, window.DAY_CURRENT_CARD.index || 0);
+      }
+    })();
+  </script>
+  <!-- PRON_COACH_JS_END -->
 
   <script>
     (function () {

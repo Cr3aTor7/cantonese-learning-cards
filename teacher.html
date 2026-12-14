@@ -170,6 +170,11 @@
       <div class="msg" id="adj-msg"></div>
     </section>
 
+    <section class="card" id="pron-dash-card">
+      <h2>🎙️ 每日发音跟读均分与薄弱字</h2>
+      <div id="pron-dash-wrap"></div>
+    </section>
+
     <section class="card">
       <h2>
         <span>📋 每日答题对错明细 &amp; 奖惩流水</span>
@@ -202,6 +207,7 @@
       var clearNegBtn = document.getElementById('btn-clear-neg');
       var adjMsg = document.getElementById('adj-msg');
       var logsWrap = document.getElementById('logs-wrap');
+      var pronDashWrap = document.getElementById('pron-dash-wrap');
 
       function signed(n) { return (n > 0 ? '+' : '') + String(n); }
       function fmtTime(iso) {
@@ -215,6 +221,43 @@
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
+      function renderPronunciation(pron) {
+        if (!pronDashWrap) return;
+        var daysObj = (pron && pron.days) ? pron.days : {};
+        var dayKeys = Object.keys(daysObj).sort().reverse();
+        if (!dayKeys.length) {
+          pronDashWrap.innerHTML = '<div style="text-align:center;padding:16px 8px;color:#7a685d;font-size:13px;">暂无正式发音跟读记录（她用正式链接在闪卡下方跟读打分后会自动汇总到这里，测试模式不计入）</div>';
+          return;
+        }
+        pronDashWrap.innerHTML = dayKeys.map(function (dayKey) {
+          var d = daysObj[dayKey] || {};
+          var avg = Number(d.avgScore) || 0;
+          var scoreCls = avg >= 80 ? 'pos' : 'neg';
+          var weak = Array.isArray(d.weakChars) ? d.weakChars : [];
+          var cardsObj = d.cards || {};
+          var cardList = Object.values(cardsObj);
+          var cardsHtml = cardList.length
+            ? '<details style="margin-top:6px;"><summary style="font-size:12.5px;color:#1f8578;font-weight:700;cursor:pointer;">展开 ' + cardList.length + ' 张已跟读卡片详情</summary><div class="q-table">' +
+              cardList.map(function (c) {
+                return '<div class="q-line"><strong>' + esc(c.text) + '</strong>' +
+                  (c.jyutping ? ' <span style="color:#7a685d;">(' + esc(c.jyutping) + ')</span>' : '') +
+                  ' · 最高 <strong>' + esc(c.bestScore) + '</strong> 分（跟读 ' + esc(c.attempts) + ' 次）' +
+                  (c.lastAdvice ? '<div style="color:#6e3b1b;margin-top:3px;">🎯 ' + esc(c.lastAdvice) + '</div>' : '') +
+                  '</div>';
+              }).join('') + '</div></details>'
+            : '';
+          return '<div class="log-item">' +
+            '<div class="log-head"><span class="log-title">🎙️ ' + esc(dayKey) + '</span>' +
+            '<span class="score-tag ' + scoreCls + '">均分 ' + avg + ' 分</span></div>' +
+            '<div class="log-meta">累计跟读 ' + esc(d.attempts || 0) + ' 次 · 覆盖 ' + cardList.length + ' 张卡 · 更新于 ' + fmtTime(d.updatedAt) + '</div>' +
+            (weak.length
+              ? '<div class="detail-box bad"><strong>⚠️ 晚间陪练重点薄弱字：</strong>' + weak.map(function (w) { return '「' + esc(w) + '」'; }).join(' ') + '</div>'
+              : '<div class="detail-box ok"><strong>✅ 发音状态：</strong>已跟读卡片表现稳定，暂无明显薄弱字！</div>') +
+            cardsHtml +
+            '</div>';
+        }).join('');
+      }
+
       function renderData(data) {
         mBalance.textContent = signed(data.totalScore);
         mBalance.className = 'metric-val ' + (data.totalScore > 0 ? 'pos' : (data.totalScore < 0 ? 'neg' : ''));
@@ -222,6 +265,7 @@
         mLifetime.className = 'metric-val ' + (data.lifetimeScore >= 0 ? 'pos' : 'neg');
         mDays.textContent = String(data.completedDays || 0);
         clearNegBtn.classList.toggle('hidden', !(data.totalScore < 0));
+        renderPronunciation(data.pronunciation);
 
         var logs = data.logs || [];
         if (!logs.length) {
