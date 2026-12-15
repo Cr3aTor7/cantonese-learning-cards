@@ -1009,7 +1009,9 @@
   .pron-box { margin: 0 0 14px; scroll-margin-top: 68px; }
   .pron-head { flex-wrap: wrap; }
   .pron-close { margin-left: auto; }
-  .primary-recording { display: inline-block; margin: 0 0 8px; color: #156e63; font-size: 13px; font-weight: 700; }
+  .primary-recording { margin: 0 0 10px; padding: 10px; background: #e7f6f3; border-radius: 12px; font-size: 13px; }
+  .primary-recording .note-input { margin-bottom: 6px; }
+  .primary-recording .note-label { margin-top: 6px; }
   .test-banner { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
   .coda-guide { list-style: none; padding: 0; margin-top: 12px; font-size: 13px; }
   .coda-guide li + li { margin-top: 4px; }
@@ -1138,7 +1140,12 @@
               <span class="pron-best" id="pron-best"></span>
               <button class="mode-switch pron-close" id="close-pron" type="button">收起</button>
             </div>
-            <a class="primary-recording" id="primary-recording" href="https://cr3ator7.github.io/cantonese-learning-cards/w01-day4.html" target="_blank" rel="noopener" hidden>在 GitHub 主页面打开录音</a>
+            <div class="primary-recording" id="primary-recording" hidden>
+              <p>录音请在浏览器的新标签页打开 GitHub 主链。</p>
+              <label class="note-label" for="primary-recording-url">GitHub 主链</label>
+              <input class="note-input" id="primary-recording-url" type="url" value="https://cr3ator7.github.io/cantonese-learning-cards/w01-day4.html" readonly>
+              <button class="mode-switch" id="copy-primary-recording" type="button">复制录音链接</button>
+            </div>
             <p class="section-desc">跟读评分单独显示，小测积分另外统计。</p>
             <div class="pron-target">
               <span>当前跟读：<strong id="pron-target-text"></strong></span>
@@ -2393,10 +2400,24 @@
       }
       var openBtn = document.getElementById('open-pron');
       var closeBtn = document.getElementById('close-pron');
-      var primaryLink = document.getElementById('primary-recording');
-      var inIframe = window.self !== window.top;
-      primaryLink.hidden = !inIframe;
-      if (IS_TEST) primaryLink.search = '?test=1';
+      var primaryPanel = document.getElementById('primary-recording');
+      var primaryUrl = document.getElementById('primary-recording-url');
+      var copyPrimary = document.getElementById('copy-primary-recording');
+      var needsStandalone = window.self !== window.top ||
+        (window.origin === 'null' && /^https?:$/.test(window.location.protocol));
+      primaryPanel.hidden = !needsStandalone;
+      if (IS_TEST) primaryUrl.value += '?test=1';
+      copyPrimary.addEventListener('click', function () {
+        window.CantoCopy(primaryUrl.value, function (ok) {
+          if (ok) {
+            setStatus('链接已复制。请粘贴到浏览器的新标签页打开。', 'info');
+          } else {
+            primaryUrl.focus();
+            primaryUrl.select();
+            setStatus('请复制选中的链接，再粘贴到浏览器的新标签页打开。', 'info');
+          }
+        });
+      });
 
       var currentCard = null;
       var currentIdx = 0;
@@ -2611,8 +2632,9 @@
         stopUserAudio();
         if (window.CantoAudio && window.CantoAudio.stop) window.CantoAudio.stop();
 
-        if (inIframe) {
-          setStatus('请点上方「在 GitHub 主页面打开录音」，使用独立页面的麦克风。', 'err');
+        if (needsStandalone) {
+          copyPrimary.focus();
+          setStatus('请复制 GitHub 主链，在浏览器的新标签页打开后录音。', 'info');
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
