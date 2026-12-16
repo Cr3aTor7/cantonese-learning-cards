@@ -1929,18 +1929,7 @@
             seen[idx] = true;
             flipped = false;
             window.CantoAudio.stop();
-            window.CantoDeckJump = function (cardIdx, openCoachNow) {
-        var deckTab = document.querySelector('[data-target="panel-deck"]');
-        if (deckTab && !deckTab.classList.contains('active')) deckTab.click();
-        if (listMode) modeBtn.click();
-        idx = Math.max(0, Math.min(CARDS.length - 1, cardIdx));
-        seen[idx] = true;
-        flipped = true;
-        window.CantoAudio.stop();
-        renderCard();
-        if (openCoachNow && window.CantoPronCoach) window.CantoPronCoach.open();
-      };
-      renderCard();
+            renderCard();
           });
           dotsEl.appendChild(d);
         });
@@ -2066,6 +2055,17 @@
         });
       });
 
+      window.CantoDeckJump = function (cardIdx, openCoachNow) {
+        var deckTab = document.querySelector('[data-target="panel-deck"]');
+        if (deckTab && !deckTab.classList.contains('active')) deckTab.click();
+        if (listMode) modeBtn.click();
+        idx = Math.max(0, Math.min(CARDS.length - 1, cardIdx));
+        seen[idx] = true;
+        flipped = true;
+        window.CantoAudio.stop();
+        renderCard();
+        if (openCoachNow && window.CantoPronCoach) window.CantoPronCoach.open();
+      };
       renderCard();
     })();
   </script>
