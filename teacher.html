@@ -117,6 +117,40 @@
   .msg { font-size: 13px; margin-top: 8px; font-weight: 600; }
   .msg.err { color: var(--red); }
   .msg.ok { color: var(--green); }
+  .fb-item {
+    border: 1px solid #efe4da;
+    border-radius: 16px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    background: #fffcf9;
+  }
+  .fb-item.done {
+    background: #f7fbf9;
+    border-color: #cfe7de;
+  }
+  .fb-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .fb-badge.wish { background: var(--accent-soft); color: var(--accent); }
+  .fb-badge.feedback { background: var(--teal-soft); color: var(--teal); }
+  .fb-badge.done { background: var(--green-soft); color: var(--green); }
+  .fb-badge.open { background: #fff3d6; color: #9a6200; }
+  .fb-content {
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #efe5dc;
+    border-radius: 11px;
+    padding: 10px 11px;
+    margin: 7px 0 9px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .fb-actions { display: flex; justify-content: flex-end; gap: 7px; flex-wrap: wrap; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -170,6 +204,15 @@
       <div class="msg" id="adj-msg"></div>
     </section>
 
+    <section class="card" id="fb-dash-card">
+      <h2>
+        <span>💌 她的许愿单 &amp; 意见反馈</span>
+        <span class="fb-badge open hidden" id="fb-open-cnt"></span>
+      </h2>
+      <div id="fb-dash-wrap"></div>
+      <div class="msg" id="fb-msg"></div>
+    </section>
+
     <section class="card" id="pron-dash-card">
       <h2>🎙️ 每日发音跟读均分与薄弱字</h2>
       <div id="pron-dash-wrap"></div>
@@ -208,6 +251,9 @@
       var adjMsg = document.getElementById('adj-msg');
       var logsWrap = document.getElementById('logs-wrap');
       var pronDashWrap = document.getElementById('pron-dash-wrap');
+      var fbDashWrap = document.getElementById('fb-dash-wrap');
+      var fbOpenCnt = document.getElementById('fb-open-cnt');
+      var fbMsg = document.getElementById('fb-msg');
 
       function signed(n) { return (n > 0 ? '+' : '') + String(n); }
       function fmtTime(iso) {
@@ -219,6 +265,75 @@
       }
       function esc(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderFeedbacks(list) {
+        if (!fbDashWrap) return;
+        var items = Array.isArray(list) ? list : [];
+        var openCount = items.filter(function (x) { return x && x.status !== 'done'; }).length;
+        if (fbOpenCnt) {
+          if (openCount > 0) {
+            fbOpenCnt.textContent = '待看 ' + openCount + ' 条';
+            fbOpenCnt.classList.remove('hidden');
+          } else {
+            fbOpenCnt.classList.add('hidden');
+          }
+        }
+        if (!items.length) {
+          fbDashWrap.innerHTML = '<div style="text-align:center;padding:16px 8px;color:#7a685d;font-size:13px;">暂无许愿或意见留言（她在小测页底部的「💌 专属许愿单 &amp; 意见反馈箱」发送后会自动显示在这里～）</div>';
+          return;
+        }
+        fbDashWrap.innerHTML = items.map(function (it) {
+          var isFb = it.type === 'feedback';
+          var isDone = it.status === 'done';
+          var typeBadge = isFb
+            ? '<span class="fb-badge feedback">💬 意见反馈</span>'
+            : '<span class="fb-badge wish">🎁 许愿单</span>';
+          var stateBadge = isDone
+            ? '<span class="fb-badge done">✅ 已收到/已安排</span>'
+            : '<span class="fb-badge open">✨ 新留言</span>';
+          var toggleLbl = isDone ? '↩ 标回待处理' : '✅ 标记已收到/实现';
+          return '<div class="fb-item' + (isDone ? ' done' : '') + '">' +
+            '<div class="log-head"><div>' + typeBadge + ' ' + stateBadge + '</div><span class="log-meta" style="margin:0;">' + esc(it.day || '') + ' · ' + fmtTime(it.createdAt) + '</span></div>' +
+            '<div class="fb-content">' + esc(it.content) + '</div>' +
+            '<div class="fb-actions">' +
+            '<button class="btn small ' + (isDone ? 'ghost' : 'teal') + '" type="button" data-fb-toggle="' + esc(it.id) + '">' + toggleLbl + '</button>' +
+            '<button class="btn small danger" type="button" data-fb-del="' + esc(it.id) + '">🗑️ 删除</button>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+
+        fbDashWrap.querySelectorAll('[data-fb-toggle]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-fb-toggle');
+            postFeedbackAction({ action: 'toggle_done', id: id });
+          });
+        });
+        fbDashWrap.querySelectorAll('[data-fb-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-fb-del');
+            if (!confirm('确认删除这条许愿/意见留言吗？（删除后学员端也会同步移除）')) return;
+            postFeedbackAction({ action: 'delete', id: id });
+          });
+        });
+      }
+
+      function postFeedbackAction(payload) {
+        if (fbMsg) { fbMsg.className = 'msg'; fbMsg.textContent = '⏳ 正在更新...'; }
+        fetch(window.SCORE_API_BASE + '/teacher/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Teacher-Pin': pin },
+          body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok) throw new Error(d.error || '操作失败');
+          if (fbMsg) {
+            fbMsg.className = 'msg ok';
+            fbMsg.textContent = payload.action === 'delete' ? '✅ 已删除该条留言' : '✅ 状态已更新（学员端同步可见）';
+          }
+          renderFeedbacks(d.feedbacks || []);
+        }).catch(function (err) {
+          if (fbMsg) { fbMsg.className = 'msg err'; fbMsg.textContent = '❌ ' + err.message; }
+        });
       }
 
       function renderPronunciation(pron) {
@@ -265,6 +380,7 @@
         mLifetime.className = 'metric-val ' + (data.lifetimeScore >= 0 ? 'pos' : 'neg');
         mDays.textContent = String(data.completedDays || 0);
         clearNegBtn.classList.toggle('hidden', !(data.totalScore < 0));
+        renderFeedbacks(data.feedbacks);
         renderPronunciation(data.pronunciation);
 
         var logs = data.logs || [];
