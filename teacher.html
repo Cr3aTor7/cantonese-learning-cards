@@ -136,9 +136,11 @@
     display: inline-block;
   }
   .fb-badge.wish { background: var(--accent-soft); color: var(--accent); }
+  .fb-badge.teacher { background: #fff0f6; color: #c4366b; border: 1px solid #f6c3d7; }
   .fb-badge.feedback { background: var(--teal-soft); color: var(--teal); }
   .fb-badge.done { background: var(--green-soft); color: var(--green); }
   .fb-badge.open { background: #fff3d6; color: #9a6200; }
+  .fb-item.teacher { background: #fff8fb; border-color: #f4d2e0; }
   .fb-content {
     font-size: 14px;
     color: var(--ink);
@@ -206,9 +208,13 @@
 
     <section class="card" id="fb-dash-card">
       <h2>
-        <span>💌 她的许愿单 &amp; 意见反馈</span>
+        <span>💌 许愿单 &amp; 意见反馈</span>
         <span class="fb-badge open hidden" id="fb-open-cnt"></span>
       </h2>
+      <div style="display:flex;gap:7px;margin-bottom:11px;">
+        <input class="input" id="fb-teacher-input" type="text" maxlength="200" placeholder="JK 老师也想写一条许愿/留言给她～">
+        <button class="btn small" id="btn-fb-add" type="button" style="white-space:nowrap;">📮 留言</button>
+      </div>
       <div id="fb-dash-wrap"></div>
       <div class="msg" id="fb-msg"></div>
     </section>
@@ -254,6 +260,8 @@
       var fbDashWrap = document.getElementById('fb-dash-wrap');
       var fbOpenCnt = document.getElementById('fb-open-cnt');
       var fbMsg = document.getElementById('fb-msg');
+      var fbTeacherInput = document.getElementById('fb-teacher-input');
+      var fbAddBtn = document.getElementById('btn-fb-add');
 
       function signed(n) { return (n > 0 ? '+' : '') + String(n); }
       function fmtTime(iso) {
@@ -270,7 +278,7 @@
       function renderFeedbacks(list) {
         if (!fbDashWrap) return;
         var items = Array.isArray(list) ? list : [];
-        var openCount = items.filter(function (x) { return x && x.status !== 'done'; }).length;
+        var openCount = items.filter(function (x) { return x && x.status !== 'done' && x.author !== 'teacher'; }).length;
         if (fbOpenCnt) {
           if (openCount > 0) {
             fbOpenCnt.textContent = '待看 ' + openCount + ' 条';
@@ -284,16 +292,19 @@
           return;
         }
         fbDashWrap.innerHTML = items.map(function (it) {
+          var isTeacher = it.author === 'teacher';
           var isFb = it.type === 'feedback';
           var isDone = it.status === 'done';
-          var typeBadge = isFb
-            ? '<span class="fb-badge feedback">💬 意见反馈</span>'
-            : '<span class="fb-badge wish">🎁 许愿单</span>';
+          var typeBadge = isTeacher
+            ? '<span class="fb-badge teacher">💌 JK 老师的许愿</span>'
+            : (isFb
+              ? '<span class="fb-badge feedback">💬 意见反馈</span>'
+              : '<span class="fb-badge wish">🎁 她的许愿单</span>');
           var stateBadge = isDone
-            ? '<span class="fb-badge done">✅ 已收到/已安排</span>'
-            : '<span class="fb-badge open">✨ 新留言</span>';
+            ? '<span class="fb-badge done">✅ 已实现/已安排</span>'
+            : (isTeacher ? '' : '<span class="fb-badge open">✨ 新留言</span>');
           var toggleLbl = isDone ? '↩ 标回待处理' : '✅ 标记已收到/实现';
-          return '<div class="fb-item' + (isDone ? ' done' : '') + '">' +
+          return '<div class="fb-item' + (isTeacher ? ' teacher' : '') + (isDone ? ' done' : '') + '">' +
             '<div class="log-head"><div>' + typeBadge + ' ' + stateBadge + '</div><span class="log-meta" style="margin:0;">' + esc(it.day || '') + ' · ' + fmtTime(it.createdAt) + '</span></div>' +
             '<div class="fb-content">' + esc(it.content) + '</div>' +
             '<div class="fb-actions">' +
@@ -328,8 +339,11 @@
           if (!d.ok) throw new Error(d.error || '操作失败');
           if (fbMsg) {
             fbMsg.className = 'msg ok';
-            fbMsg.textContent = payload.action === 'delete' ? '✅ 已删除该条留言' : '✅ 状态已更新（学员端同步可见）';
+            fbMsg.textContent = payload.action === 'delete'
+              ? '✅ 已删除该条留言'
+              : (payload.action === 'add_teacher_wish' ? '✅ 你的许愿已送达！她打开闪卡就能看到啦～' : '✅ 状态已更新（学员端同步可见）');
           }
+          if (payload.action === 'add_teacher_wish' && fbTeacherInput) fbTeacherInput.value = '';
           renderFeedbacks(d.feedbacks || []);
         }).catch(function (err) {
           if (fbMsg) { fbMsg.className = 'msg err'; fbMsg.textContent = '❌ ' + err.message; }
@@ -498,6 +512,13 @@
         if (!confirm('确认已完成小惩罚，将当前负分结余池清零吗？')) return;
         postAdjust({ action: 'clear_negative', reason: '已完成惩罚，负分清零' });
       });
+      if (fbAddBtn && fbTeacherInput) {
+        fbAddBtn.addEventListener('click', function () {
+          var txt = (fbTeacherInput.value || '').trim();
+          if (!txt) { if (fbMsg) { fbMsg.className = 'msg err'; fbMsg.textContent = '先写下想说的话再点留言哦～'; } return; }
+          postFeedbackAction({ action: 'add_teacher_wish', content: txt, day: 'TEACHER' });
+        });
+      }
 
       if (pin) {
         loadSummary(pin).catch(function () {
