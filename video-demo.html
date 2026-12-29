@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <title>粤语闪卡 · 页内嵌视频三模实测页</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-bd: #99f6e4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-bd: #fde68a;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px 14px 40px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.16);
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      margin-bottom: 8px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 13px; color: #ccfbf1; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 15px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+    .pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-bd); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-bd); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+    .desc { margin: 0 0 11px; font-size: 13px; color: var(--muted); }
+
+    .video-shell {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .ratio-16-9 { aspect-ratio: 16 / 9; }
+    .ratio-9-16 { aspect-ratio: 9 / 16; max-height: 520px; margin: 0 auto; max-width: 300px; }
+    .video-shell video,
+    .video-shell iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    .poster-btn {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      padding: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      gap: 10px;
+    }
+    .poster-btn.bili { background: linear-gradient(145deg, #00a1d6 0%, #0077b6 100%); }
+    .poster-btn.dy { background: linear-gradient(145deg, #1f1b24 0%, #3b1742 60%, #111827 100%); }
+    .play-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.94);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      padding-left: 4px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    }
+    .poster-title { font-size: 15px; font-weight: 800; line-height: 1.35; }
+    .poster-sub { font-size: 12px; opacity: 0.88; }
+
+    .foot-note {
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .foot-note a { color: var(--teal); font-weight: 700; text-decoration: none; }
+
+    .info-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    .info-box b { color: #0f172a; }
+
+    .tester-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tester-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      outline: none;
+    }
+    .tester-row input:focus { border-color: var(--teal); }
+    .tester-row button {
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 10px;
+      padding: 0 14px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tester-msg {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--amber);
+    }
+    #custom-stage { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-badge">🧪 页内嵌视频功能试点 · 微信实机测试版</div>
+      <h1>页内直接播放视频 · 三种模式实测</h1>
+      <p>不用复制链接、不用跳出页面。请在手机微信里依次点开下面 3 个播放器体验真实效果（本次仅先测内嵌播放，暂不含倍速功能）。</p>
+    </div>
+
+    <!-- 模式 1：原生 MP4 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">模式一：通用原生 MP4 内嵌</h2>
+        <span class="pill pill-teal">小红书/抖音/自录通吃</span>
+      </div>
+      <p class="desc">采用 HTML5 原生播放器（支持横屏/竖屏自适应）。不管原视频来自小红书、抖音、B 站还是自拍，只要托管为 MP4，手机微信内 <b>100% 零弹窗、不跳 App、点开秒播</b>。</p>
+      <div class="video-shell ratio-16-9">
+        <video controls playsinline webkit-playsinline x5-playsinline="true" preload="metadata" poster="media/demo_cantonese_p09_poster.jpg">
+          <source src="media/demo_cantonese_p09.mp4" type="video/mp4">
+          你的浏览器暂不支持 HTML5 视频播放。
+        </video>
+      </div>
+      <div class="foot-note">
+        <span>演示片源：P09 毕业三句香港女声示范（10 秒原创）</span>
+        <span>微信内原生直播</span>
+      </div>
+    </section>
+
+    <!-- 模式 2：B 站官方嵌入 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">模式二：B 站官方内嵌播放器</h2>
+        <span class="pill pill-amber">零存储 · 需实测微信</span>
+      </div>
+      <p class="desc">直接传入 B 站 BV 号即可在页内展开播放（默认仅展示封面，点播才加载，不拖慢页面速度）。请测试手机微信里点播后是否顺滑、是否会弹“去 App 观看”。</p>
+      <div class="video-shell ratio-16-9" id="bili-box">
+        <button class="poster-btn bili" type="button" onclick="loadBili()">
+          <div class="play-circle">▶</div>
+          <div class="poster-title">从零开始学粤语 · 拼音基础复盘（2:02）</div>
+          <div class="poster-sub">点此在页内直接加载 B 站官方播放器</div>
+        </button>
+      </div>
+      <div class="foot-note">
+        <span>视频号：BV1vMcwzUE4p</span>
+        <a href="https://www.bilibili.com/video/BV1vMcwzUE4p/" target="_blank" rel="noopener">如被拦截点此打开原页 ↗</a>
+      </div>
+    </section>
+
+    <!-- 模式 3：抖音官方嵌入 + 小红书说明 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">模式三：抖音官方内嵌播放器</h2>
+        <span class="pill pill-rose">跨平台兼容性实测</span>
+      </div>
+      <p class="desc">通过抖音开放平台 <code>open.douyin.com/player/video</code> 直接在页内嵌入竖屏教学视频。请实测手机微信点击后是否能直接播放。</p>
+      <div class="video-shell ratio-9-16" id="dy-box">
+        <button class="poster-btn dy" type="button" onclick="loadDouyin()">
+          <div class="play-circle">▶</div>
+          <div class="poster-title">抖音粤语教学示范（竖屏）</div>
+          <div class="poster-sub">点此在页内直接加载抖音官方播放器</div>
+        </button>
+      </div>
+      <div class="foot-note">
+        <span>演示视频 ID：7524703521309838650</span>
+        <a href="https://www.douyin.com/video/7524703521309838650" target="_blank" rel="noopener">打开抖音原页 ↗</a>
+      </div>
+      <div class="info-box">
+        <b>关于小红书视频为什么不能直接 iframe 内嵌：</b>小红书目前没有开放网页嵌入播放器，外部网页直接嵌小红书链接会被登录拦截或白屏。因此如果某天选中的教学素材来自<b>小红书</b>（或微信拦截了 B 站/抖音），最稳方案就是走<b>「模式一：原生 MP4 托管内嵌」</b>（可配合我们已有的 <code>canton2027.xyz</code> 域名挂载免费 Cloudflare R2 媒体空间）。
+      </div>
+    </section>
+
+    <!-- 自定义即时试播 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">🧪 贴链接即时试播（JK 老师自测）</h2>
+      </div>
+      <p class="desc">把你想放进课程的 <b>B 站链接 / BV 号</b>、<b>抖音视频链接</b> 或 <b>直链 .mp4</b> 粘进来，当场测手机微信页内播放效果：</p>
+      <div class="tester-row">
+        <input id="custom-url" type="text" placeholder="粘贴 B 站 / 抖音 / MP4 链接...">
+        <button type="button" onclick="testCustom()">页内试播</button>
+      </div>
+      <div id="tester-msg" class="tester-msg"></div>
+      <div id="custom-stage"></div>
+    </section>
+  </div>
+
+  <script>
+    function loadBili() {
+      var box = document.getElementById('bili-box');
+      box.innerHTML = '<iframe src="https://player.bilibili.com/player.html?bvid=BV1vMcwzUE4p&page=1&high_quality=1&autoplay=0&danmaku=0" allowfullscreen="true" scrolling="no" frameborder="0" referrerpolicy="no-referrer"></iframe>';
+    }
+    function loadDouyin() {
+      var box = document.getElementById('dy-box');
+      box.innerHTML = '<iframe src="https://open.douyin.com/player/video?vid=7524703521309838650&autoplay=0" allowfullscreen="true" scrolling="no" frameborder="0" referrerpolicy="no-referrer"></iframe>';
+    }
+    function testCustom() {
+      var raw = (document.getElementById('custom-url').value || '').trim();
+      var msg = document.getElementById('tester-msg');
+      var stage = document.getElementById('custom-stage');
+      msg.textContent = '';
+      stage.innerHTML = '';
+      if (!raw) {
+        msg.textContent = '请先粘贴一个 B 站、抖音或 MP4 链接。';
+        return;
+      }
+      var bv = raw.match(/BV[0-9A-Za-z]{10}/);
+      if (bv) {
+        stage.innerHTML = '<div class="video-shell ratio-16-9"><iframe src="https://player.bilibili.com/player.html?bvid=' + bv[0] + '&page=1&high_quality=1&autoplay=0&danmaku=0" allowfullscreen="true" scrolling="no" frameborder="0" referrerpolicy="no-referrer"></iframe></div>';
+        msg.textContent = '已按 B 站官方嵌入播放器加载：' + bv[0];
+        return;
+      }
+      var dy = raw.match(/douyin\.com\/video\/(\d{15,22})/) || raw.match(/modal_id=(\d{15,22})/) || raw.match(/^(\d{18,20})$/);
+      if (dy) {
+        stage.innerHTML = '<div class="video-shell ratio-9-16"><iframe src="https://open.douyin.com/player/video?vid=' + dy[1] + '&autoplay=0" allowfullscreen="true" scrolling="no" frameborder="0" referrerpolicy="no-referrer"></iframe></div>';
+        msg.textContent = '已按抖音官方嵌入播放器加载：' + dy[1];
+        return;
+      }
+      if (/xiaohongshu\.com|xhslink\.com/i.test(raw)) {
+        msg.textContent = '检测到小红书链接：小红书官方不支持网页 iframe 内嵌，建议转成 MP4 走「模式一：原生 MP4 播放器」即可微信内秒播！';
+        return;
+      }
+      if (/^https?:\/\/.+\.(mp4|webm|m4v)(\?.*)?$/i.test(raw)) {
+        stage.innerHTML = '<div class="video-shell ratio-16-9"><video controls playsinline webkit-playsinline x5-playsinline="true" preload="metadata"><source src="' + raw.replace(/"/g, '&quot;') + '" type="video/mp4"></video></div>';
+        msg.textContent = '已按原生 HTML5 视频播放器加载。';
+        return;
+      }
+      msg.textContent = '未识别为 B 站 BV 号、抖音长链接视频 ID 或 MP4 直链（抖音短链 v.douyin.com 请先在浏览器打开复制长链接里的数字 ID）。';
+    }
+  </script>
+</body>
+</html>
